@@ -1,0 +1,70 @@
+base_dir: /home/iec/TrongTV/fairseq/examples/MMPT
+dataset:
+  subsampling: 1
+  augment2d: false         # <--- Key đang bị lỗi hiện tại
+  random_shift: false      # Khả năng cao sẽ bị hỏi ngay sau dòng augment2d
+  random_scale: false      # Khả năng cao sẽ bị hỏi tiếp theo
+  perspective_transform: false
+  flip_pose: false
+  augment_temporal: false
+  temporal_mask: false
+  normalize_hand: true
+  train_for_test: false
+  augment_temporal_chance: 0.0
+  gaussian_noise: 0.0     # <--- Lỗi hiện tại của bạn
+  contrast: 0.0           # Độ tương phản
+  brightness: 0.0         # Độ sáng
+  saturation: 0.0         # Độ bão hòa màu
+  hue: 0.0                # Độ lệch màu
+  gamma: 0.0              # Gamma correction
+  preprocess: false       # <--- Lỗi hiện tại của bạn (xử lý tiền kỳ)
+  remove_background: false # <--- Dự phòng lỗi tiếp theo (xóa phông nền)
+  anonym_pose: false          # <--- Lỗi hiện tại của bạn (Làm ẩn danh pose)
+  random_time_scale: false    # Co giãn thời gian ngẫu nhiên
+  random_crop: false          # Cắt ảnh ngẫu nhiên
+  center_crop: false          # Cắt ảnh ở giữa
+  color_jitter: false         # Thay đổi màu sắc nhiễu
+  auto_augment: false         # Tự động tăng cường dữ liệu
+  use_fast: false
+  num_iso_layer: null
+  test_separately: false
+  test_datasets: null
+  task: retrieval
+  max_video_len: 128
+  max_len: 96
+  split: test
+  video_processor: ASLSignPoseProcessor
+  bert_name: pretrained/bert-base-cased
+  meta_processor: ASLSignMetaProcessor
+  text_processor: TextProcessor
+  test_path: data/iec_data/test.txt
+  # test_path: data/asl_signs/val.txt
+  val_path: data/iec_data/val.txt
+  train_path: data/iec_data/train.txt
+  metadata_path: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train.csv
+  vfeat_dir: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train_landmark_files
+  # metadata_path: /mnt/asl-signs/train.csv
+  # vfeat_dir: /mnt/asl-signs/train_landmark_files
+  aligner: DSAligner
+  pose_components: ["pose", "left_hand", "right_hand", "face"]
+slurm_config: big
+task_type: local_predict
+fairseq:
+  dataset:
+    batch_size: 256
+    valid_subset: test
+    num_workers: 2
+  common_eval:
+    path: runs/retri/asl_signs_face_dropout_0.2/checkpoint_best.pt
+model:
+  model_cls: MMFusionSeparate
+  mm_encoder_cls: null
+  video_encoder_cls: MMBertForEncoder
+  text_encoder_cls: BertModel
+  num_hidden_video_layers: 6
+  vfeat_dim: 453
+  dropout: 0.2
+eval:
+  save_path: runs/retri/asl_signs_face_dropout_0.2/eval
+metric: RWTHFSMetric
+predictor: RetrievalPredictor
