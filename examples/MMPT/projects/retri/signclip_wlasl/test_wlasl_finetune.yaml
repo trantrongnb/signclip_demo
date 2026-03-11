@@ -1,0 +1,75 @@
+dataset:
+  max_video_len: 256
+  max_len: 64
+  split: test
+  train_for_test: false
+  
+  meta_processor: ASLSignMetaProcessor
+  video_processor: ASLSignPoseProcessor
+  text_processor: TextProcessor
+  bert_name: pretrained/bert-base-cased
+  
+  train_path: data/wlasl_pose/train.txt
+  val_path: data/wlasl_pose/val.txt
+  test_path: data/wlasl_pose/test.txt
+  metadata_path: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_WLASL_Pose/train.csv
+  vfeat_dir: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_WLASL_Pose/train_landmark_files
+  
+  aligner: DSAligner
+  pose_components: 'reduced_face'
+  sp_universal_tagging: true
+  num_iso_layer: null
+  use_fast: false
+  test_separately: false
+  task: identification
+  # --- TRẢ LẠI LỚP KHIÊN BẢO VỆ CHO POSE PROCESSOR ĐỂ NÓ KHÔNG KHÓC NỮA ---
+  test_datasets: null
+  subsampling: 1
+  augment2d: false         
+  random_shift: false      
+  random_scale: false      
+  perspective_transform: false
+  flip_pose: false
+  augment_temporal: false
+  temporal_mask: false
+  normalize_hand: true
+  augment_temporal_chance: 0.0
+  gaussian_noise: 0.0     
+  contrast: 0.0           
+  brightness: 0.0         
+  saturation: 0.0         
+  hue: 0.0                
+  gamma: 0.0              
+  preprocess: false       
+  remove_background: false 
+  anonym_pose: false      
+  random_time_scale: false
+  random_crop: false      
+  center_crop: false      
+  color_jitter: false     
+  auto_augment: false     
+
+slurm_config: big
+task_type: local_predict
+
+fairseq:
+  dataset:
+    batch_size: 128 
+    valid_subset: test
+    num_workers: 2
+  common_eval:
+    path: runs/retri_wlasl/wlasl_finetune/checkpoint_best.pt
+
+model:
+  model_cls: MMFusionSeparate
+  mm_encoder_cls: null
+  video_encoder_cls: MMBertForEncoder
+  text_encoder_cls: BertModel
+  num_hidden_video_layers: 12
+  vfeat_dim: 609
+
+eval:
+  save_path: runs/retri_wlasl/wlasl_finetune/eval
+  path: runs/retri_wlasl/wlasl_finetune/checkpoint_best.pt
+metric: RWTHFSMetric
+predictor: RetrievalPredictor

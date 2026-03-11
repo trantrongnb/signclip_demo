@@ -37,12 +37,12 @@ dataset:
   bert_name: pretrained/bert-base-cased
   meta_processor: ASLSignMetaProcessor
   text_processor: TextProcessor
-  test_path: data/iec_data/test.txt
+  test_path: data/asl_citizen/test.txt
   # test_path: data/asl_signs/val.txt
-  val_path: data/iec_data/val.txt
-  train_path: data/iec_data/train.txt
-  metadata_path: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train.csv
-  vfeat_dir: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train_landmark_files
+  val_path: data/asl_citizen/val.txt
+  train_path: data/asl_citizen/train.txt
+  metadata_path: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_ASLCitizen/train.csv
+  vfeat_dir: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_ASLCitizen/train_landmark_files
   # metadata_path: /mnt/asl-signs/train.csv
   # vfeat_dir: /mnt/asl-signs/train_landmark_files
   aligner: DSAligner

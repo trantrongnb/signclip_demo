@@ -33,18 +33,18 @@ tasks_path = 'projects/retri/signclip/'
 
 tasks=[
     'test_asl_signs',
-    'test_asl_signs_full',
-    'test_asl_signs_face',
-    'test_asl_signs_face_dropout_0.2',
-    'test_asl_signs_face_dropout_0.4'
+    # 'test_asl_signs_full',
+    # 'test_asl_signs_face',
+    # 'test_asl_signs_face_dropout_0.2',
+    # 'test_asl_signs_face_dropout_0.4',
 ]
 
 notes=[
     'pose without face',
-    'pose with full face',
-    'pose with selected face points (nose, lips, eyes)',
-    'pose with selected face points + dropout=0.2',
-    'pose with selected face points + dropout=0.4'
+    # 'pose with full face',
+    # 'pose with selected face points (nose, lips, eyes)',
+    # 'pose with selected face points + dropout=0.2',
+    # 'pose with selected face points + dropout=0.4'
 ]
 
 results = {}

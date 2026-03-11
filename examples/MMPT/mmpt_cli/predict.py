@@ -85,11 +85,41 @@ def main(args):
                         model, test_dataloader, ckpt + "_merged")
                     results.append((checkpoint, output))
             # use the one specified by the config lastly.
+#####################
+            # model = mmtask.load_checkpoint(config.fairseq.common_eval.path)
+            # evaluator = Evaluator(config)
+            # output = evaluator.evaluate(model, test_dataloader)
+            # results.append((config.fairseq.common_eval.path, output))
+###############
+# use the one specified by the config lastly.
             model = mmtask.load_checkpoint(config.fairseq.common_eval.path)
+
+            # ====== VŨ KHÍ TỐI THƯỢNG: ÉP TẠ THỦ CÔNG ======
+            import torch
+            print("\n🔥 ĐANG TIẾM QUYỀN PYTORCH: ÉP NẠP TẠ BẰNG TAY...")
+            
+            # 1. Đọc tạ với quyền weights_only=False để vượt rào PyTorch 2.6
+            state_dict = torch.load(config.fairseq.common_eval.path, map_location='cpu', weights_only=False)
+            weights = state_dict.get('model', state_dict)
+            
+            # 2. Xóa tiền tố 'module.' (nếu tác giả train bằng nhiều GPU)
+            # 2. Xóa cả 'module.' và 'mmmodel.' để tên tạ khớp 100%
+            new_weights = {k.replace('module.', '').replace('mmmodel.', ''): v for k, v in weights.items()}
+            
+            # 3. Ép thẳng vào mô hình và bắt nó báo cáo xem có lớp nào bị mù không
+            missing, unexpected = model.load_state_dict(new_weights, strict=False)
+            
+            print(f"✅ BÁO CÁO NẠP TẠ: Nhận sót (Missing) {len(missing)} keys | Thừa (Unexpected) {len(unexpected)} keys")
+            if len(missing) > 0:
+                print(f"⚠️ CẢNH BÁO: Các lớp bị rỗng tạ: {missing[:10]}")
+            print(f"🔍 TÊN TẠ CỦA TÁC GIẢ (Unexpected): {unexpected[:10]}")
+            print("=================================================\n")
+            # ===============================================
+
             evaluator = Evaluator(config)
             output = evaluator.evaluate(model, test_dataloader)
             results.append((config.fairseq.common_eval.path, output))
-
+            
             best_result = None
             best_metric = 0.
             for checkpoint, result in results:

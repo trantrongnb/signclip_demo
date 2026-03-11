@@ -1,0 +1,155 @@
+# dataset:
+#   max_video_len: 256
+#   max_len: 64
+#   meta_processor: SignCLIPMetaProcessor
+#   video_processor: SignCLIPPoseProcessor
+#   text_processor: TextProcessor
+#   bert_name: bert-base-cased
+#   data_dir: /shares/volk.cl.uzh/zifjia/tensorflow_datasets
+#   train_datasets: [['asl_citizen', '1.0.0', '1.0.0-uzh']]
+#   valid_datasets: [['asl_citizen', '1.0.0', '1.0.0-uzh']]
+#   test_path: data/<dataset>/test.txt # placeholder, no use
+#   val_path: data/<dataset>/val.txt # placeholder, no use
+#   train_path: data/<dataset>/train.txt # placeholder, no use
+#   aligner: DSAligner
+#   pose_components: 'reduced_face'
+#   sp_universal_tagging: true
+# fairseq:
+#   common:
+#     fp16: true
+#     tensorboard_logdir: run
+#     log_interval: 1000
+#   dataset:
+#     num_workers: 1
+#     batch_size: 256
+#   optimization:
+#     lr:
+#     - 5.0e-05
+#     clip_norm: 2.0
+#     optimizer: adam
+#     adam_betas: (0.9, 0.98)
+#     lr_scheduler: polynomial_decay
+#     total_num_update: 1000000
+#     warmup_updates: 122
+#     weight_decay: 0.0
+#     ddp_backend: no_c10d
+#     max_epoch: 25
+#   checkpoint:
+#     restore_file: runs/retri_v1_1/baseline_temporal/checkpoint_best.pt
+#     no_epoch_checkpoints: true
+#     reset_optimizer: true
+#     reset_dataloader: true
+#     reset_meters: true
+#     save_dir: runs/retri_asl/asl_citizen_finetune
+# task_type: sweep_small
+# model:
+#   model_cls: MMFusionSeparate
+#   mm_encoder_cls: null
+#   video_encoder_cls: MMBertForEncoder
+#   text_encoder_cls: BertModel
+#   num_hidden_video_layers: 12
+#   vfeat_dim: 609
+# loss:
+#   loss_cls: MMContraLoss
+# eval:
+#   save_path: runs/retri_asl/asl_citizen_finetune
+
+
+includes: null
+base_dir: null
+dataset:
+  subsampling: 1
+  augment2d: false         
+  random_shift: false      
+  random_scale: false      
+  perspective_transform: false
+  flip_pose: false
+  augment_temporal: false
+  temporal_mask: false
+  normalize_hand: true
+  train_for_test: false
+  augment_temporal_chance: 0.0
+  gaussian_noise: 0.0     
+  contrast: 0.0           
+  brightness: 0.0         
+  saturation: 0.0         
+  hue: 0.0                
+  gamma: 0.0              
+  preprocess: false       
+  remove_background: false 
+  anonym_pose: false      
+  random_time_scale: false
+  random_crop: false      
+  center_crop: false      
+  color_jitter: false     
+  auto_augment: false     
+  use_fast: false
+  num_iso_layer: null
+  # --- 1. SỬ DỤNG BỘ ĐỌC FILE NỘI BỘ (Thay vì TFDS) ---
+  max_video_len: 256
+  max_len: 64
+  meta_processor: ASLSignMetaProcessor
+  video_processor: ASLSignPoseProcessor
+  text_processor: TextProcessor
+  bert_name: pretrained/bert-base-cased
+  
+  # --- 2. ĐƯỜNG DẪN TRỰC TIẾP TRÊN Ổ CỨNG ---
+  test_path: data/wlasl_pose/test.txt
+  val_path: data/wlasl_pose/val.txt
+  train_path: data/wlasl_pose/train.txt
+  metadata_path: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_WLASL_Pose/train.csv
+  
+  # CHÚ Ý: Đổi đường dẫn này tới đúng thư mục bạn vừa chạy lệnh video_to_pose nhé!
+  vfeat_dir: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_WLASL_Pose/train_landmark_files
+  
+  aligner: DSAligner
+  
+  # --- 3. MỞ KHÓA KHUÔN MẶT 609 FEATURES ---
+  pose_components: 'reduced_face'
+  sp_universal_tagging: true
+
+  # --- 4. GIỮ LẠI LỚP KHIÊN CHỐNG LỖI AUGMENTATION ---
+  split: train
+
+fairseq:
+  common:
+    fp16: true
+    tensorboard_logdir: run
+    log_interval: 1000
+  dataset:
+    num_workers: 1
+    batch_size: 128  # Hạ từ 256 xuống 128 để chống tràn VRAM khi train 12 layers
+  optimization:
+    lr:
+    - 5.0e-05
+    clip_norm: 2.0
+    optimizer: adam
+    adam_betas: (0.9, 0.98)
+    lr_scheduler: polynomial_decay
+    total_num_update: 1000000
+    warmup_updates: 122
+    weight_decay: 0.0
+    ddp_backend: no_c10d
+    max_epoch: 5
+  checkpoint:
+    # --- 5. LẮP BỘ TẠ GỐC CỦA TÁC GIẢ (KHÔNG CẦN PHẪU THUẬT NỮA) ---
+    restore_file: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/runs/retri_wlasl_finetuning_dau/wlasl_finetune/checkpoint_best.pt
+    no_epoch_checkpoints: true
+    reset_optimizer: true
+    reset_dataloader: true
+    reset_meters: true
+    save_dir: runs/retri_wlasl/wlasl_finetune
+
+task_type: sweep_small
+model:
+  model_cls: MMFusionSeparate
+  mm_encoder_cls: null
+  video_encoder_cls: MMBertForEncoder
+  text_encoder_cls: BertModel
+  num_hidden_video_layers: 12   # Bung 100% công lực 12 lớp Transformer
+  vfeat_dim: 609                # Kích thước chuẩn khớp với tạ gốc và 'reduced_face'
+
+loss:
+  loss_cls: MMContraLoss
+eval:
+  save_path: runs/retri_wlasl/wlasl_finetune

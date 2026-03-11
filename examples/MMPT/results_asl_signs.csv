@@ -1,6 +1,2 @@
 ,T2V_P@1,T2V_P@5,T2V_P@10,T2V_Median R,V2T_R@1,V2T_R@5,V2T_R@10,V2T_Median R,notes
-test_asl_signs,1.0000,0.8878,0.6214,1.0,0.9905,1.0000,1.0000,1.0,pose without face
-test_asl_signs_full,0.9898,0.8673,0.6092,1.0,0.9557,0.9984,1.0000,1.0,pose with full face
-test_asl_signs_face,1.0000,0.8816,0.6163,1.0,0.9731,1.0000,1.0000,1.0,"pose with selected face points (nose, lips, eyes)"
-test_asl_signs_face_dropout_0.2,1.0000,0.8857,0.6194,1.0,0.9778,1.0000,1.0000,1.0,pose with selected face points + dropout=0.2
-test_asl_signs_face_dropout_0.4,0.9796,0.8653,0.6122,1.0,0.9415,0.9968,1.0000,1.0,pose with selected face points + dropout=0.4
+test_asl_signs,0.0004,0.0004,0.0005,1939.0,0.0002,0.0016,0.0038,1300.0,pose without face

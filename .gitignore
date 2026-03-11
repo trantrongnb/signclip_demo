@@ -12,6 +12,22 @@ __pycache__/
 # macOS dir files
 .DS_Store
 
+examples/MMPT/Data_ASLCitizen/
+
+examples/MMPT/Data_ASLCitizen_POSE/
+
+examples/MMPT/Data_SignLanguage/
+
+examples/MMPT/Data_WLASL/
+
+examples/MMPT/Data_WLASL_Pose
+
+examples/MMPT/finetunning/
+
+examples/MMPT/pretrained/
+
+examples/MMPT/runs/
+
 # Distribution / packaging
 .Python
 env/
@@ -139,3 +155,18 @@ wandb/
 nohup.out
 multirun
 outputs
+
+MMPT/Data_ASLCitizen/
+
+examples/MMPT/Data_ASLCitizen_POSE/
+
+MMPT/Data_SignLanguage/
+
+MMPT/Data_WLASL/
+
+MMPT/Data_WLASL_Pose/
+MMPT/finetunning/
+MMPT/ZZZZZ/
+MMPT/runs/
+
+MMPT/pretrained/

@@ -43,8 +43,8 @@ dataset:
   train_path: data/iec_data/train.txt
   # metadata_path: /shares/volk.cl.uzh/zifjia/asl-signs/train.csv
   # vfeat_dir: /shares/volk.cl.uzh/zifjia/asl-signs/train_landmark_files
-  metadata_path: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train.csv
-  vfeat_dir: /home/iec/TrongTV/fairseq/examples/MMPT/Data_SignLanguage/train_landmark_files
+  metadata_path: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_SignLanguage/train.csv
+  vfeat_dir: /home/iec/disk2/TrongTV/signclip_demo/examples/MMPT/Data_SignLanguage/train_landmark_files
   aligner: DSAligner
   pose_components: ["pose", "left_hand", "right_hand", "face"]
 slurm_config: big

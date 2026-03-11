@@ -8,7 +8,7 @@ import pickle
 import random
 import math
 from collections import defaultdict
-
+import string
 import numpy as np
 import pandas as pd
 import torch
@@ -263,9 +263,171 @@ class RWTHFSPoseProcessor(PoseProcessor):
 
 # -------------------- ASL Signs -----------------------
 
+# class ASLSignMetaProcessor(MetaProcessor):
+#     """Google - Isolated Sign Language Recognition
+#     https://www.kaggle.com/competitions/asl-signs/overview
+#     """
+
+#     def __init__(self, config):
+#         super().__init__(config)
+
+#         vfeat_dir = config.vfeat_dir
+#         split_path = self._get_split_path(config)
+#         metadata_df = pd.read_csv(config.metadata_path, dtype=str)
+
+#         with open(split_path) as f:
+#             lines = []
+#             for line in f:
+#                 video_id = line.rstrip('\n') 
+#                 lines.append(video_id)
+
+#             metadata_df = metadata_df[metadata_df['sequence_id'].isin(lines)]
+#             data = metadata_df.to_dict('records')
+
+#             print(f'sign distribution in the {config.split} set:')
+#             print(metadata_df.groupby(['sign'])['sign'].count().reset_index(name='count').sort_values(['count'], ascending=False))
+
+#             if config.split == 'train':
+#                 self.data = []
+
+#                 indices = defaultdict(list)
+#                 for index, item in enumerate(data):
+#                     indices[item['sign']].append(index)
+
+#                 length = []
+#                 for key, value in indices.items():
+#                     length.append(len(value))
+#                 max_length = max(length)
+
+#                 for i in range(max_length):
+#                     for key, value in indices.items():
+#                         self.data.append(data[value[i % len(value)]])
+#             else:
+#                 self.data = data
+
+#     def __getitem__(self, idx):
+#         video_id = self.data[idx]['path'].replace('train_landmark_files/', '')
+#         # THAY DOI CHO NAY
+#         #text_info = f'Sign the sign "{self.data[idx]["sign"]}" in America Sign Language.'
+#         # print(video_id, text_info)
+#         #text_info = f'Sign the sign language is "{self.data[idx]["sign"]}".'
+#         #text_info = str(self.data[idx]["prompt"])
+        
+#         #------POSE
+#         raw_sign = str(self.data[idx]["sign"])
+#         processed_sign = raw_sign.lower().rstrip(string.digits)
+#         text_info = f'<en> <ase> {processed_sign}'
+        
+#         return video_id, text_info
+
+### Giải oan cho mô hình ASL_Citizen
+
+# ####-------------------------TEXT cố định-----------------------0-----
+# import string
+# import re
+# from collections import defaultdict
+# import pandas as pd
+
+# class ASLSignMetaProcessor(MetaProcessor):
+#     """Google - Isolated Sign Language Recognition
+#     (Được thiết kế lại theo tư tưởng của SignCLIPMetaProcessor)
+#     """
+
+#     def __init__(self, config):
+#         super().__init__(config)
+
+#         vfeat_dir = config.vfeat_dir
+#         split_path = self._get_split_path(config)
+#         metadata_df = pd.read_csv(config.metadata_path, dtype=str)
+
+#         with open(split_path) as f:
+#             lines = [line.rstrip('\n') for line in f]
+
+#         # Lọc metadata theo các file có trong tập split (train/test)
+#         metadata_df = metadata_df[metadata_df['sequence_id'].isin(lines)]
+#         raw_data = metadata_df.to_dict('records')
+
+#         # =====================================================================
+#         # TRIẾT LÝ 1 & 2: LÀM SẠCH TEXT NGAY TỪ ĐẦU (Text Normalization)
+#         # =====================================================================
+#         processed_data = []
+#         for item in raw_data:
+#             # Chuyển về chữ thường
+#             text_content = str(item["sign"]).lower()
+            
+#             # Xóa các con số đánh dấu ở cuối (VD: 'basketball1' -> 'basketball')
+#             text_content = text_content.rstrip(string.digits)
+            
+#             # Tách các con số và chữ dính liền (VD: '1dollar' -> '1 dollar', '5dollars' -> '5 dollars')
+#             text_content = re.sub(r'(\d+)([a-z]+)', r'\1 \2', text_content)
+#             text_content = re.sub(r'([a-z]+)(\d+)', r'\1 \2', text_content)
+            
+#             # Đổi các ký tự đặc biệt thành dấu cách (VD: 'a-linebob' -> 'a linebob')
+#             text_content = text_content.replace('-', ' ').replace('_', ' ')
+            
+#             # (Tùy chọn) TRIẾT LÝ 3: Lọc từ vựng giống tác giả để đạt 46%
+#             # Nếu bạn có file vocab của tác giả, bạn có thể uncomment đoạn này:
+#             # if hasattr(config, 'test_in_vocab') and config.test_in_vocab:
+#             #     if text_content not in self.vocab:
+#             #         continue
+            
+#             # Gắn format chuẩn của tác giả: <en> <ase>
+#             tag_prompt = "<en> <ase>"
+#             item['clean_text'] = f"{tag_prompt} {text_content.strip()}"
+            
+#             processed_data.append(item)
+
+#         # In phân phối dữ liệu (Lúc này các từ như WHATFOR1, WHATFOR2 đã được gom chung)
+#         df_processed = pd.DataFrame(processed_data)
+#         print(f'Text distribution in the {config.split} set (Sau khi làm sạch):')
+#         print(df_processed.groupby(['clean_text'])['clean_text'].count().reset_index(name='count').sort_values(['count'], ascending=False).head(10))
+
+#         # =====================================================================
+#         # CÂN BẰNG DỮ LIỆU (Cho tập Train) & TẠO DANH SÁCH CUỐI CÙNG
+#         # =====================================================================
+#         if config.split == 'train':
+#             self.data = []
+#             indices = defaultdict(list)
+#             for index, item in enumerate(processed_data):
+#                 indices[item['clean_text']].append(index)
+
+#             max_length = max([len(v) for v in indices.values()])
+
+#             # Oversampling để cân bằng các class
+#             for i in range(max_length):
+#                 for key, value in indices.items():
+#                     self.data.append(processed_data[value[i % len(value)]])
+#         else:
+#             self.data = processed_data
+
+#         # =====================================================================
+#         # GOM NHÓM ĐỂ CHẤM ĐIỂM CLASSIFICATION (task: identification)
+#         # =====================================================================
+#         self.text_to_idxs = defaultdict(list)
+#         for idx, item in enumerate(self.data):
+#             self.text_to_idxs[item['clean_text']].append(idx)
+            
+#         print(f"✅ Đã gom nhóm thành công {len(self.data)} video vào {len(self.text_to_idxs)} lớp từ vựng chuẩn tiếng Anh!")
+#         # =====================================================================
+
+#     def __getitem__(self, idx):
+#         # Trích xuất tên file
+#         video_id = self.data[idx]['path'].replace('train_landmark_files/', '')
+        
+#         # Trích xuất text đã được làm sạch và format chuẩn
+#         text_info = self.data[idx]['clean_text']
+        
+#         return video_id, text_info
+#####-------------------------TEXT cố định-----------------------0-----
+
+import string
+import re
+from collections import defaultdict
+import pandas as pd
+
 class ASLSignMetaProcessor(MetaProcessor):
     """Google - Isolated Sign Language Recognition
-    https://www.kaggle.com/competitions/asl-signs/overview
+    (Được thiết kế lại để sử dụng Natural Language Prompt đồng nhất)
     """
 
     def __init__(self, config):
@@ -276,101 +438,168 @@ class ASLSignMetaProcessor(MetaProcessor):
         metadata_df = pd.read_csv(config.metadata_path, dtype=str)
 
         with open(split_path) as f:
-            lines = []
-            for line in f:
-                video_id = line.rstrip('\n') 
-                lines.append(video_id)
+            lines = [line.rstrip('\n') for line in f]
 
-            metadata_df = metadata_df[metadata_df['sequence_id'].isin(lines)]
-            data = metadata_df.to_dict('records')
+        # Lọc metadata theo các file có trong tập split (train/test)
+        metadata_df = metadata_df[metadata_df['sequence_id'].isin(lines)]
+        raw_data = metadata_df.to_dict('records')
 
-            print(f'sign distribution in the {config.split} set:')
-            print(metadata_df.groupby(['sign'])['sign'].count().reset_index(name='count').sort_values(['count'], ascending=False))
+        # =====================================================================
+        # TRIẾT LÝ MỚI: TẠO PROMPT ĐỒNG NHẤT CHO CÁC VIDEO CÙNG HỌ TỪ VỰNG
+        # =====================================================================
+        processed_data = []
+        sign_to_unified_prompt = {} # Từ điển lưu câu prompt đại diện cho mỗi Class
+        
+        for item in raw_data:
+            # 1. Làm sạch nhãn gốc để tìm ra "Họ từ vựng" (Base Sign)
+            # Ví dụ: 'SPREAD3' -> 'spread'
+            sign_name = str(item["sign"]).lower()
+            sign_name = sign_name.rstrip(string.digits)
+            sign_name = re.sub(r'(\d+)([a-z]+)', r'\1 \2', sign_name)
+            sign_name = re.sub(r'([a-z]+)(\d+)', r'\1 \2', sign_name)
+            base_sign = sign_name.replace('-', ' ').replace('_', ' ').strip()
+            
+            # 2. Lấy câu prompt thô từ file CSV
+            raw_prompt = str(item["prompt"]).strip()
+            
+            # 3. ĐỒNG NHẤT PROMPT: Nếu đây là lần đầu tiên gặp từ này (vd: 'spread')
+            if base_sign not in sign_to_unified_prompt:
+                # Ghi danh câu prompt này làm chuẩn mực cho cả họ
+                sign_to_unified_prompt[base_sign] = raw_prompt
+                
+            # Bốc câu prompt chuẩn ra xài (Video đến sau sẽ dùng chung câu của video đến trước)
+            unified_prompt = sign_to_unified_prompt[base_sign]
+            
+            # 4. Gắn format chuẩn: <en> <ase> [sign] [prompt]
+            tag_prompt = "<en> <ase>"
+            item['clean_text'] = f"{tag_prompt} {base_sign} {unified_prompt}"
+            
+            processed_data.append(item)
 
-            if config.split == 'train':
-                self.data = []
+        # In phân phối dữ liệu (Lúc này các từ như SPREAD2, SPREAD3 đã được gom chung)
+        df_processed = pd.DataFrame(processed_data)
+        print(f'Text distribution in the {config.split} set (Sau khi đồng nhất Prompt):')
+        print(df_processed.groupby(['clean_text'])['clean_text'].count().reset_index(name='count').sort_values(['count'], ascending=False).head(10))
 
-                indices = defaultdict(list)
-                for index, item in enumerate(data):
-                    indices[item['sign']].append(index)
+        # =====================================================================
+        # CÂN BẰNG DỮ LIỆU (Cho tập Train) & TẠO DANH SÁCH CUỐI CÙNG
+        # =====================================================================
+        if config.split == 'train':
+            self.data = []
+            indices = defaultdict(list)
+            for index, item in enumerate(processed_data):
+                indices[item['clean_text']].append(index)
 
-                length = []
+            max_length = max([len(v) for v in indices.values()])
+
+            # Oversampling để cân bằng các class
+            for i in range(max_length):
                 for key, value in indices.items():
-                    length.append(len(value))
-                max_length = max(length)
+                    self.data.append(processed_data[value[i % len(value)]])
+        else:
+            self.data = processed_data
 
-                for i in range(max_length):
-                    for key, value in indices.items():
-                        self.data.append(data[value[i % len(value)]])
-            else:
-                self.data = data
+        # =====================================================================
+        # GOM NHÓM ĐỂ CHẤM ĐIỂM CLASSIFICATION (task: identification)
+        # =====================================================================
+        self.text_to_idxs = defaultdict(list)
+        for idx, item in enumerate(self.data):
+            self.text_to_idxs[item['clean_text']].append(idx)
+            
+        print(f"✅ Đã gom nhóm thành công {len(self.data)} video vào {len(self.text_to_idxs)} lớp từ vựng (Classes)!")
+        # =====================================================================
 
     def __getitem__(self, idx):
+        # Trích xuất tên file
         video_id = self.data[idx]['path'].replace('train_landmark_files/', '')
-        text_info = f'Sign the sign "{self.data[idx]["sign"]}" in American Sign Language.'
-        # print(video_id, text_info)
+        
+        # Trích xuất text đã được làm sạch và format chuẩn
+        text_info = self.data[idx]['clean_text']
+        
         return video_id, text_info
 
 
-class ASLSignPoseProcessor(PoseProcessor):
-    NOSE = [
-        1,2,98,327
-    ]
-    LIP = [ 0, 
-        61, 185, 40, 39, 37, 267, 269, 270, 409,
-        291, 146, 91, 181, 84, 17, 314, 405, 321, 375,
-        78, 191, 80, 81, 82, 13, 312, 311, 310, 415,
-        95, 88, 178, 87, 14, 317, 402, 318, 324, 308,
-    ]
-    REYE = [
-        33, 7, 163, 144, 145, 153, 154, 155, 133,
-        246, 161, 160, 159, 158, 157, 173,
-    ]
-    LEYE = [
-        263, 249, 390, 373, 374, 380, 381, 382, 362,
-        466, 388, 387, 386, 385, 384, 398,
-    ]
-    FACE = sorted(NOSE + LIP + REYE + LEYE)
-    FACE_FULL = np.arange(0, 468).tolist()
 
-    LHAND = np.arange(468, 489).tolist()
-    POSE = np.arange(489, 522).tolist()
-    RHAND = np.arange(522, 543).tolist()
-    BODY = LHAND + POSE + RHAND
 
-    def __call__(self, video_id):
-        import pyarrow.parquet as pq
 
-        pose_df = pq.read_table(os.path.join(self.vfeat_dir, video_id)).to_pandas()
 
-        # pd.set_option('display.max_rows', None)
-        # print(pose_df[pose_df['frame'] == 18])
 
-        # pose_df = pose_df[pose_df['type'].isin(self.pose_components)]
 
-        points = []
-        if "face" in self.pose_components:
-            points = points + self.FACE
-        if "face_full" in self.pose_components:
-            points = points + self.FACE_FULL
-        if "left_hand" in self.pose_components:
-            points = points + self.LHAND
-        if "pose" in self.pose_components:
-            points = points + self.POSE    
-        if "right_hand" in self.pose_components:
-            points = points + self.RHAND
 
-        num_frames = len(pose_df['frame'].drop_duplicates())
-        dimensions = ['x', 'y', 'z']
+# -----------------------------------------CLASS CU CHO BAI .PARQUET
+# class ASLSignPoseProcessor(PoseProcessor):
+#     NOSE = [
+#         1,2,98,327
+#     ]
+#     LIP = [ 0, 
+#         61, 185, 40, 39, 37, 267, 269, 270, 409,
+#         291, 146, 91, 181, 84, 17, 314, 405, 321, 375,
+#         78, 191, 80, 81, 82, 13, 312, 311, 310, 415,
+#         95, 88, 178, 87, 14, 317, 402, 318, 324, 308,
+#     ]
+#     REYE = [
+#         33, 7, 163, 144, 145, 153, 154, 155, 133,
+#         246, 161, 160, 159, 158, 157, 173,
+#     ]
+#     LEYE = [
+#         263, 249, 390, 373, 374, 380, 381, 382, 362,
+#         466, 388, 387, 386, 385, 384, 398,
+#     ]
+#     FACE = sorted(NOSE + LIP + REYE + LEYE)
+#     FACE_FULL = np.arange(0, 468).tolist()
 
-        pose_data = pose_df[dimensions].to_numpy().reshape(num_frames, -1, len(dimensions))
-        pose_data = pose_data[:, points, :]
+#     LHAND = np.arange(468, 489).tolist()
+#     POSE = np.arange(489, 522).tolist()
+#     RHAND = np.arange(522, 543).tolist()
+#     BODY = LHAND + POSE + RHAND
 
-        pose_data = pose_data.reshape(num_frames, -1)
-        pose_data = np.nan_to_num(pose_data)
+#     def __call__(self, video_id):
+#         import pyarrow.parquet as pq
+
+#         pose_df = pq.read_table(os.path.join(self.vfeat_dir, video_id)).to_pandas()
+
+#         # pd.set_option('display.max_rows', None)
+#         # print(pose_df[pose_df['frame'] == 18])
+
+#         # pose_df = pose_df[pose_df['type'].isin(self.pose_components)]
+
+#         points = []
+#         if "face" in self.pose_components:
+#             points = points + self.FACE
+#         if "face_full" in self.pose_components:
+#             points = points + self.FACE_FULL
+#         if "left_hand" in self.pose_components:
+#             points = points + self.LHAND
+#         if "pose" in self.pose_components:
+#             points = points + self.POSE    
+#         if "right_hand" in self.pose_components:
+#             points = points + self.RHAND
+
+#         num_frames = len(pose_df['frame'].drop_duplicates())
+#         dimensions = ['x', 'y', 'z']
+
+#         pose_data = pose_df[dimensions].to_numpy().reshape(num_frames, -1, len(dimensions))
+#         pose_data = pose_data[:, points, :]
+
+#         pose_data = pose_data.reshape(num_frames, -1)
+#         pose_data = np.nan_to_num(pose_data)
         
-        return pose_data
+#         return pose_data
+#
 
+class ASLSignPoseProcessor(PoseProcessor):
+    def __call__(self, video_id):
+        # 1. Mở file .pose trực tiếp từ ổ cứng bằng thư viện pose-format
+        with open(os.path.join(self.vfeat_dir, video_id), "rb") as f:
+            buffer = f.read()
+            pose = Pose.read(buffer)
+            
+        # 2. Truyền thẳng pose (đã đọc) lên cho lớp cha (PoseProcessor) xử lý
+        # Lớp cha sẽ tự hiểu 'reduced_face', tự gắp 128 điểm chuẩn xác
+        # tự lật ảnh (flip), tự chuẩn hóa (normalize), và ép ra thành Numpy Array.
+        feat = super().__call__(video_id=None, pose=pose)
+        
+        return feat
 
 # -------------------- SignCLIP pretrained on Spreadthesign -----------------------
 
