@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SignCLIP Demo{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ───────────────────────── Navigation ───────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="{{ url_for('index') }}">
+        <span class="brand-sign">Sign</span><span class="brand-clip">CLIP</span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Home</a></li>
+      <li><a href="{{ url_for('demo') }}"  {% if request.endpoint == 'demo'  %}class="active"{% endif %}>Demo</a></li>
+      <li><a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}class="active"{% endif %}>About</a></li>
+      <li>
+        <a href="https://aclanthology.org/2024.emnlp-main.518/" target="_blank" rel="noopener">
+          Paper ↗
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ───────────────────────── Main content ───────────────────────── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ───────────────────────── Footer ───────────────────────── -->
+  <footer class="footer">
+    <p>
+      SignCLIP &mdash; Connecting Text and Sign Language by Contrastive Learning &mdash;
+      <a href="https://aclanthology.org/2024.emnlp-main.518/" target="_blank" rel="noopener">EMNLP 2024</a>
+    </p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

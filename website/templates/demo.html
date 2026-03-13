@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}SignCLIP — Interactive Demo{% endblock %}
+
+{% block content %}
+
+<section class="demo-page">
+  <div class="container">
+    <h1 class="page-title">Interactive Demo</h1>
+    <p class="page-desc">
+      Embed sign language poses and natural-language text with SignCLIP, then compute
+      cosine similarity to see how well they match.
+    </p>
+
+    <!-- ── Server status indicator ── -->
+    <div id="server-status" class="status-badge status-checking">
+      Checking server…
+    </div>
+
+    <!-- ── Model selector ── -->
+    <div class="form-group">
+      <label for="model-select">Model checkpoint</label>
+      <select id="model-select" class="form-control">
+        <option value="default">default — multilingual pre-trained</option>
+        <option value="asl_citizen">asl_citizen — fine-tuned on ASL Citizen</option>
+        <option value="asl_finetune">asl_finetune — fine-tuned on ASL (3 datasets)</option>
+        <option value="suisse">suisse — fine-tuned on Signsuisse</option>
+      </select>
+    </div>
+
+    <div class="demo-columns">
+
+      <!-- ── Left: Text embedding ── -->
+      <div class="demo-panel">
+        <h2>📝 Text Embedding</h2>
+        <div class="form-group">
+          <label for="text-input">Enter text (one per line)</label>
+          <textarea id="text-input" class="form-control" rows="5"
+                    placeholder="hello&#10;thank you&#10;good morning"></textarea>
+        </div>
+        <button id="embed-text-btn" class="btn btn-primary">Embed Text</button>
+
+        <div id="text-result" class="result-box hidden">
+          <h3>Embedding result</h3>
+          <p class="result-meta"></p>
+          <pre class="result-data"></pre>
+        </div>
+      </div>
+
+      <!-- ── Right: Pose embedding ── -->
+      <div class="demo-panel">
+        <h2>🤲 Pose Embedding</h2>
+        <div class="form-group">
+          <label for="pose-file">Upload a <code>.pose</code> file</label>
+          <input id="pose-file" type="file" accept=".pose" class="form-control" />
+        </div>
+        <button id="embed-pose-btn" class="btn btn-primary">Embed Pose</button>
+
+        <div id="pose-result" class="result-box hidden">
+          <h3>Embedding result</h3>
+          <p class="result-meta"></p>
+          <pre class="result-data"></pre>
+        </div>
+      </div>
+
+    </div><!-- /demo-columns -->
+
+    <!-- ── Similarity section (shown after both embeddings are available) ── -->
+    <div id="similarity-section" class="similarity-section hidden">
+      <h2>📐 Cosine Similarity</h2>
+      <p>
+        Compare the <strong>first</strong> text embedding with the pose embedding to measure
+        how closely they match in the shared SignCLIP space.
+      </p>
+      <button id="compute-similarity-btn" class="btn btn-secondary">Compute Similarity</button>
+      <div id="similarity-result" class="similarity-result hidden">
+        <span class="similarity-score" id="similarity-score"></span>
+        <span class="similarity-label" id="similarity-label"></span>
+      </div>
+    </div>
+
+    <!-- ── Error banner ── -->
+    <div id="error-banner" class="error-banner hidden"></div>
+
+  </div><!-- /container -->
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let textEmbeddings  = null; // float[][] from /api/embed/text
+  let poseEmbeddings  = null; // float[][] from /api/embed/pose/upload
+
+  // ── DOM helpers ────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+
+  function showError(msg) {
+    const el = $('error-banner');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 8000);
+  }
+
+  function modelName() {
+    return $('model-select').value;
+  }
+
+  // ── Server status ──────────────────────────────────────────────────────────
+  fetch('/api/status')
+    .then(r => r.json())
+    .then(data => {
+      const el = $('server-status');
+      if (data.signclip_available) {
+        el.textContent = '✅ SignCLIP model is loaded and ready.';
+        el.className = 'status-badge status-ok';
+      } else {
+        el.textContent = '⚠️ SignCLIP model not available on this server (demo embeddings disabled).';
+        el.className = 'status-badge status-warn';
+      }
+    })
+    .catch(() => {
+      const el = $('server-status');
+      el.textContent = '❌ Cannot reach server.';
+      el.className = 'status-badge status-error';
+    });
+
+  // ── Utility: cosine similarity ─────────────────────────────────────────────
+  function cosineSimilarity(a, b) {
+    let dot = 0, normA = 0, normB = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot   += a[i] * b[i];
+      normA += a[i] * a[i];
+      normB += b[i] * b[i];
+    }
+    return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+  }
+
+  // ── Text embedding ─────────────────────────────────────────────────────────
+  $('embed-text-btn').addEventListener('click', async () => {
+    const raw = $('text-input').value.trim();
+    if (!raw) { showError('Please enter at least one line of text.'); return; }
+
+    const texts = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const btn = $('embed-text-btn');
+    btn.disabled = true;
+    btn.textContent = 'Embedding…';
+
+    try {
+      const resp = await fetch('/api/embed/text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model_name: modelName(), text: texts }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) { showError(data.error || 'Server error.'); return; }
+
+      textEmbeddings = data.embeddings;
+      const box = $('text-result');
+      box.querySelector('.result-meta').textContent =
+        `${textEmbeddings.length} embedding(s) — dim ${textEmbeddings[0].length}`;
+      box.querySelector('.result-data').textContent =
+        JSON.stringify(textEmbeddings.map(e => e.slice(0, 8).map(v => v.toFixed(4))), null, 2) + '\n  …';
+      box.classList.remove('hidden');
+      maybeShowSimilarity();
+    } catch (e) {
+      showError('Network error: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Embed Text';
+    }
+  });
+
+  // ── Pose embedding ─────────────────────────────────────────────────────────
+  $('embed-pose-btn').addEventListener('click', async () => {
+    const fileInput = $('pose-file');
+    if (!fileInput.files.length) { showError('Please select a .pose file.'); return; }
+
+    const formData = new FormData();
+    formData.append('model_name', modelName());
+    formData.append('pose_file', fileInput.files[0]);
+
+    const btn = $('embed-pose-btn');
+    btn.disabled = true;
+    btn.textContent = 'Embedding…';
+
+    try {
+      const resp = await fetch('/api/embed/pose/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await resp.json();
+      if (!resp.ok) { showError(data.error || 'Server error.'); return; }
+
+      poseEmbeddings = data.embeddings;
+      const box = $('pose-result');
+      box.querySelector('.result-meta').textContent =
+        `${poseEmbeddings.length} embedding(s) — dim ${poseEmbeddings[0].length}`;
+      box.querySelector('.result-data').textContent =
+        JSON.stringify(poseEmbeddings.map(e => e.slice(0, 8).map(v => v.toFixed(4))), null, 2) + '\n  …';
+      box.classList.remove('hidden');
+      maybeShowSimilarity();
+    } catch (e) {
+      showError('Network error: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Embed Pose';
+    }
+  });
+
+  // ── Similarity ────────────────────────────────────────────────────────────
+  function maybeShowSimilarity() {
+    if (textEmbeddings && poseEmbeddings) {
+      $('similarity-section').classList.remove('hidden');
+    }
+  }
+
+  $('compute-similarity-btn').addEventListener('click', () => {
+    if (!textEmbeddings || !poseEmbeddings) return;
+    const sim = cosineSimilarity(textEmbeddings[0], poseEmbeddings[0]);
+    const scoreEl = $('similarity-score');
+    const labelEl = $('similarity-label');
+    scoreEl.textContent = sim.toFixed(4);
+    labelEl.textContent = sim > 0.7 ? '— Strong match 🎉'
+                         : sim > 0.4 ? '— Moderate match 🤔'
+                                     : '— Weak match 😕';
+    $('similarity-result').classList.remove('hidden');
+  });
+
+})();
+</script>
+{% endblock %}

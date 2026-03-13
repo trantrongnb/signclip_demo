@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}SignCLIP — About{% endblock %}
+
+{% block content %}
+
+<section class="about-page">
+  <div class="container">
+
+    <h1 class="page-title">About SignCLIP</h1>
+
+    <!-- ── Paper summary ── -->
+    <div class="about-section">
+      <h2>Paper</h2>
+      <p>
+        <strong>SignCLIP: Connecting Text and Sign Language by Contrastive Learning</strong>
+        was published at EMNLP 2024.
+        It extends the CLIP paradigm to the sign language domain, aligning skeleton pose sequences
+        with natural-language text in a shared embedding space.
+      </p>
+      <p>
+        <a href="https://aclanthology.org/2024.emnlp-main.518/" target="_blank" rel="noopener">
+          → Read the paper on ACL Anthology
+        </a>
+      </p>
+    </div>
+
+    <!-- ── Architecture ── -->
+    <div class="about-section">
+      <h2>Architecture</h2>
+      <ul>
+        <li>
+          <strong>Sign encoder</strong> — 1-D convolutional front-end followed by a Transformer
+          encoder that processes time-series pose keypoints extracted by MediaPipe Holistic.
+        </li>
+        <li>
+          <strong>Text encoder</strong> — a pre-trained BERT model (bert-base-cased or a
+          multilingual variant) that encodes the text prompt.
+        </li>
+        <li>
+          <strong>Contrastive objective</strong> — InfoNCE loss over matched/unmatched
+          (sign, text) pairs in each mini-batch, bringing matched pairs together and
+          pushing unmatched pairs apart.
+        </li>
+      </ul>
+    </div>
+
+    <!-- ── Prompt format ── -->
+    <div class="about-section">
+      <h2>Prompt Structure</h2>
+      <p>
+        SignCLIP uses a structured text prompt to encode metadata about the sign and its language:
+      </p>
+      <pre><code>&lt;spoken-language-code&gt; &lt;sign-language-code&gt; &lt;sign-name&gt; &lt;optional free-text description&gt;</code></pre>
+
+      <h3>Tokens</h3>
+      <table class="prompt-table">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Example</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>&lt;spoken-language-code&gt;</code></td>
+            <td><code>&lt;en&gt;</code></td>
+            <td>ISO 639-1 code of the spoken language used in the gloss/description.</td>
+          </tr>
+          <tr>
+            <td><code>&lt;sign-language-code&gt;</code></td>
+            <td><code>&lt;ase&gt;</code></td>
+            <td>ISO 639-3 code of the sign language (e.g. <code>ase</code> = American Sign Language).</td>
+          </tr>
+          <tr>
+            <td><code>&lt;sign-name&gt;</code></td>
+            <td><code>hello</code></td>
+            <td>Normalised gloss of the sign (lower-cased, digits stripped, hyphens → spaces).</td>
+          </tr>
+          <tr>
+            <td><code>&lt;description&gt;</code></td>
+            <td><code>a common greeting in American Sign Language</code></td>
+            <td>Optional free-text description that enriches the representation (from dataset metadata).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Examples</h3>
+      <table class="prompt-table">
+        <thead>
+          <tr><th>Sign language</th><th>Sign</th><th>Full prompt</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ASL</td>
+            <td>HELLO</td>
+            <td><code>&lt;en&gt; &lt;ase&gt; hello</code></td>
+          </tr>
+          <tr>
+            <td>ASL (with description)</td>
+            <td>THANK YOU</td>
+            <td><code>&lt;en&gt; &lt;ase&gt; thank you a polite expression of gratitude</code></td>
+          </tr>
+          <tr>
+            <td>DGS (German SL)</td>
+            <td>HAUS</td>
+            <td><code>&lt;de&gt; &lt;gsg&gt; haus</code></td>
+          </tr>
+          <tr>
+            <td>DSGS (Swiss German SL)</td>
+            <td>SCHULE</td>
+            <td><code>&lt;de&gt; &lt;sgg&gt; schule</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Supported models ── -->
+    <div class="about-section">
+      <h2>Available Model Checkpoints</h2>
+      <table class="prompt-table">
+        <thead>
+          <tr><th>Name</th><th>Training data</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>default</code></td>
+            <td>Multilingual sign datasets (pre-training)</td>
+            <td>General-purpose, cross-lingual retrieval</td>
+          </tr>
+          <tr>
+            <td><code>asl_citizen</code></td>
+            <td>ASL Citizen (fine-tuned)</td>
+            <td>ASL isolated sign recognition — ASL Citizen benchmark</td>
+          </tr>
+          <tr>
+            <td><code>asl_finetune</code></td>
+            <td>ASL Citizen + WLASL + ASL Signs (fine-tuned)</td>
+            <td>General ASL recognition</td>
+          </tr>
+          <tr>
+            <td><code>suisse</code></td>
+            <td>Signsuisse (fine-tuned)</td>
+            <td>Swiss German Sign Language (DSGS)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── API reference ── -->
+    <div class="about-section">
+      <h2>API Reference</h2>
+      <table class="prompt-table">
+        <thead>
+          <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/api/status</code></td>
+            <td>GET</td>
+            <td>Health-check; returns whether the SignCLIP model is loaded.</td>
+          </tr>
+          <tr>
+            <td><code>/api/embed/text</code></td>
+            <td>POST</td>
+            <td>Embed one or more text strings. Body: <code>{model_name, text}</code>.</td>
+          </tr>
+          <tr>
+            <td><code>/api/embed/pose</code></td>
+            <td>POST</td>
+            <td>Embed one or more base64-encoded <code>.pose</code> files. Body: <code>{model_name, pose}</code>.</td>
+          </tr>
+          <tr>
+            <td><code>/api/embed/pose/upload</code></td>
+            <td>POST</td>
+            <td>Embed a <code>.pose</code> file uploaded as <code>multipart/form-data</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Credits ── -->
+    <div class="about-section">
+      <h2>Credits</h2>
+      <p>
+        SignCLIP is built on top of
+        <a href="https://github.com/facebookresearch/fairseq/tree/main/examples/MMPT" target="_blank" rel="noopener">
+          VideoCLIP / MMPT
+        </a>
+        (Facebook Research) and uses the
+        <a href="https://github.com/sign-language-processing/pose-format" target="_blank" rel="noopener">pose-format</a>
+        library for skeletal pose representation.
+      </p>
+      <p>
+        Authors: Zifan Jiang, Gerard Sant, Amit Moryossef, Mathias Müller, Rico Sennrich, Sarah Ebling.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

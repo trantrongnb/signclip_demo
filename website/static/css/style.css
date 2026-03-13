@@ -1,0 +1,402 @@
+/* ───────────────────────────────────────────────────
+   SignCLIP Demo — Global Stylesheet
+   ─────────────────────────────────────────────────── */
+
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-bg:        #0d1117;
+  --color-surface:   #161b22;
+  --color-border:    #30363d;
+  --color-text:      #e6edf3;
+  --color-muted:     #8b949e;
+  --color-sign:      #58a6ff;  /* "Sign" brand color — blue */
+  --color-clip:      #3fb950;  /* "CLIP" brand color — green */
+  --color-primary:   #238636;
+  --color-primary-h: #2ea043;
+  --color-danger:    #f85149;
+  --color-warn:      #d29922;
+  --radius:          8px;
+  --transition:      0.2s ease;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--color-sign); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+pre, code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.875rem;
+}
+
+/* ── Layout helpers ── */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.main-content { flex: 1; }
+
+/* ── Brand ── */
+.brand-sign { color: var(--color-sign); font-weight: 700; }
+.brand-clip { color: var(--color-clip); font-weight: 700; }
+
+/* ── Navbar ── */
+.navbar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-brand a {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-links a {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  transition: color var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* ── Footer ── */
+.footer {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+/* ───────────────── HOME ───────────────── */
+
+.hero {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 60%, #0d1117 100%);
+  padding: 6rem 1.5rem 5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  letter-spacing: -2px;
+  margin-bottom: 0.5rem;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--color-muted);
+  margin-bottom: 2rem;
+}
+
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity var(--transition), background var(--transition);
+  text-decoration: none;
+}
+
+.btn:hover { opacity: 0.85; text-decoration: none; }
+
+.btn-primary  { background: var(--color-primary);  color: #fff; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Feature cards ── */
+.features {
+  padding: 4rem 0;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.section-desc {
+  color: var(--color-muted);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.card h3   { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.card p    { font-size: 0.875rem; color: var(--color-muted); }
+
+/* ── Quick-start ── */
+.quickstart {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 4rem 0;
+}
+
+.code-tabs { display: flex; gap: 0.5rem; margin-bottom: 0; }
+
+.tab-btn {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  color: var(--color-muted);
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: color var(--transition);
+}
+
+.tab-btn.active { background: var(--color-bg); color: var(--color-text); }
+
+.tab-panel {
+  display: none;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+}
+
+.tab-panel.active { display: block; }
+
+.tab-panel pre { white-space: pre-wrap; word-break: break-all; }
+
+/* ── Citation ── */
+.citation { padding: 4rem 0; }
+
+.citation pre {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin-top: 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ───────────────── DEMO PAGE ───────────────── */
+
+.demo-page { padding: 3rem 0 5rem; }
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.page-desc {
+  color: var(--color-muted);
+  margin-bottom: 2rem;
+  max-width: 600px;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.status-checking { background: var(--color-surface); color: var(--color-muted); border: 1px solid var(--color-border); }
+.status-ok       { background: #122b1e; color: var(--color-clip);   border: 1px solid var(--color-clip); }
+.status-warn     { background: #2b220b; color: var(--color-warn);   border: 1px solid var(--color-warn); }
+.status-error    { background: #2b0e0e; color: var(--color-danger); border: 1px solid var(--color-danger); }
+
+/* Form controls */
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+
+.form-control {
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+
+.form-control:focus  { outline: none; border-color: var(--color-sign); }
+select.form-control  { cursor: pointer; }
+textarea.form-control { resize: vertical; }
+
+/* Two-column demo layout */
+.demo-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 640px) { .demo-columns { grid-template-columns: 1fr; } }
+
+.demo-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.demo-panel h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+
+/* Result box */
+.result-box {
+  margin-top: 1.25rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.result-box h3    { font-size: 0.875rem; font-weight: 700; margin-bottom: 0.35rem; }
+.result-meta      { font-size: 0.8rem; color: var(--color-muted); margin-bottom: 0.5rem; }
+.result-data      { font-size: 0.75rem; color: var(--color-clip); white-space: pre-wrap; word-break: break-all; }
+
+/* Similarity section */
+.similarity-section {
+  margin-top: 2.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.similarity-section h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.similarity-section p  { color: var(--color-muted); font-size: 0.875rem; margin-bottom: 1rem; }
+
+.similarity-result  { margin-top: 1rem; }
+.similarity-score   { font-size: 2.5rem; font-weight: 700; color: var(--color-sign); margin-right: 0.5rem; }
+.similarity-label   { font-size: 1rem; color: var(--color-muted); }
+
+/* Error banner */
+.error-banner {
+  margin-top: 1.5rem;
+  background: #2b0e0e;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+/* ───────────────── ABOUT PAGE ───────────────── */
+
+.about-page { padding: 3rem 0 5rem; }
+
+.about-section {
+  margin-bottom: 3rem;
+}
+
+.about-section h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-section h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.about-section p  { color: var(--color-muted); margin-bottom: 0.75rem; }
+.about-section ul { padding-left: 1.5rem; color: var(--color-muted); }
+.about-section li { margin-bottom: 0.5rem; }
+
+.about-section pre {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Prompt tables */
+.prompt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.prompt-table th,
+.prompt-table td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.prompt-table th { background: var(--color-surface); font-weight: 700; }
+.prompt-table td { color: var(--color-muted); }
+.prompt-table td code { color: var(--color-sign); }
+
+/* ── Utility ── */
+.hidden { display: none !important; }
