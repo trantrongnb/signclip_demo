@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}SignCLIP — Sign Language & Text Embeddings{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1 class="hero-title">
+      <span class="brand-sign">Sign</span><span class="brand-clip">CLIP</span>
+    </h1>
+    <p class="hero-subtitle">Connecting Text and Sign Language by Contrastive Learning</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('demo') }}" class="btn btn-primary">Try the Demo</a>
+      <a href="https://aclanthology.org/2024.emnlp-main.518/" target="_blank" rel="noopener" class="btn btn-secondary">
+        Read the Paper ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature cards ── -->
+<section class="features">
+  <div class="container">
+    <h2 class="section-title">What is SignCLIP?</h2>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-icon">🤝</div>
+        <h3>Multimodal Alignment</h3>
+        <p>
+          SignCLIP aligns sign language pose sequences and natural-language text into a shared
+          embedding space using contrastive learning — inspired by CLIP for images and text.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🌍</div>
+        <h3>Multilingual</h3>
+        <p>
+          The pre-trained model supports multiple sign languages and spoken languages,
+          enabling cross-lingual sign language retrieval and recognition.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h3>Sign Retrieval</h3>
+        <p>
+          Given a text query, retrieve the most similar sign language clip — or compare a
+          pose recording to a vocabulary of known signs for isolated sign recognition.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Pose-based</h3>
+        <p>
+          SignCLIP works on skeleton pose data (extracted via MediaPipe Holistic) rather than
+          raw video, making it lightweight, privacy-preserving, and easy to integrate.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick-start API example ── -->
+<section class="quickstart">
+  <div class="container">
+    <h2 class="section-title">Quick-start: REST API</h2>
+    <p class="section-desc">
+      The website exposes a REST API so you can embed signs and text programmatically.
+    </p>
+
+    <div class="code-tabs">
+      <button class="tab-btn active" data-tab="text-tab">Embed Text</button>
+      <button class="tab-btn" data-tab="pose-tab">Embed Pose</button>
+    </div>
+
+    <div id="text-tab" class="tab-panel active">
+      <pre><code>POST /api/embed/text
+
+{
+  "model_name": "default",
+  "text": ["hello", "thank you"]
+}
+
+# Response
+{
+  "embeddings": [[...], [...]]
+}</code></pre>
+    </div>
+
+    <div id="pose-tab" class="tab-panel">
+      <pre><code>POST /api/embed/pose/upload
+Content-Type: multipart/form-data
+
+model_name=default
+pose_file=&lt;your .pose file&gt;
+
+# Response
+{
+  "embeddings": [[...]]
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ── Citation ── -->
+<section class="citation">
+  <div class="container">
+    <h2 class="section-title">Citation</h2>
+    <pre><code>@inproceedings{jiang-etal-2024-signclip,
+    title     = "{S}ign{CLIP}: Connecting Text and Sign Language by Contrastive Learning",
+    author    = {Jiang, Zifan and Sant, Gerard and Moryossef, Amit
+                 and M{\"u}ller, Mathias and Sennrich, Rico and Ebling, Sarah},
+    booktitle = "Proceedings of EMNLP 2024",
+    month     = nov,
+    year      = "2024",
+    address   = "Miami, USA",
+    eprint    = "2407.01264",
+}</code></pre>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Tab switching for quick-start code examples
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}
